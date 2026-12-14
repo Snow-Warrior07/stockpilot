@@ -84,7 +84,7 @@ class StockMovement(Base):
     type: Mapped[MovementType] = mapped_column(SAEnum(MovementType))
     # Positive = stock added, negative = stock removed.
     quantity_change: Mapped[int] = mapped_column(Integer)
-    # Stock level right after this movement — makes debugging very easy.
+    # Stock level right after this movement. Makes debugging much easier.
     quantity_after: Mapped[int] = mapped_column(Integer)
     note: Mapped[str | None] = mapped_column(String(255), nullable=True)
     created_at: Mapped[datetime] = mapped_column(

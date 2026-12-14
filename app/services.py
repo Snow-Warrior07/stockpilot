@@ -1,5 +1,5 @@
 """
-Business logic lives here — NOT in the API routes.
+Business logic lives here, not in the API routes.
 
 Why? Routes only translate HTTP <-> Python. Keeping the rules here means the
 same logic can later be reused by a background job, a CLI, or a mobile app API.

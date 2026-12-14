@@ -2,7 +2,7 @@
 Database setup.
 
 Beginner note: we use SQLite (a single file, zero setup) by default.
-To scale up, just point DATABASE_URL at PostgreSQL — no code changes needed:
+To scale up, point DATABASE_URL at PostgreSQL. No code changes needed:
 
     DATABASE_URL=postgresql+psycopg://user:pass@host:5432/inventory
 """

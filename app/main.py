@@ -18,11 +18,11 @@ from .routers import catalog, inventory
 from .services import InventoryError, NotFoundError
 
 # Create tables if they don't exist. (For a real production rollout you'd use
-# a migration tool like Alembic instead — see README "Scaling up".)
+# a migration tool like Alembic instead. See "Growing it" in the README.)
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
-    title="StockPilot — Inventory Management",
+    title="StockPilot: Inventory Management",
     description="Track products and stock across multiple dark stores / warehouses.",
     version="1.0.0",
 )

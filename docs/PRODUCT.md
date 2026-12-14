@@ -1,74 +1,78 @@
-# StockPilot: Product Requirements Document
+# StockPilot: Product Requirements
 
-*Author: Abhitesh · Status: v1 shipped, v2 planned*
+*Abhitesh · v1 built, v2 planned*
 
-## 1. Problem
+## The problem
 
-In 10-minute delivery, **an out-of-stock item is a lost order**, and often a
-lost customer, because they just open another app. Dark stores are small, carry
-2,000–6,000 SKUs, and many of those turn over within hours (milk, bread,
-produce). Too much stock spoils; too little causes stockouts.
+In 10-minute delivery, an item that's out of stock is a lost order. Often it's
+a lost customer too, because switching to another app takes a few seconds.
 
-Three pain points:
+Dark stores are small and carry somewhere between 2,000 and 6,000 SKUs. A lot
+of them (milk, bread, vegetables) sell through in hours. Order too much and it
+spoils. Order too little and you run out. I kept coming back to three problems:
 
-1. **Stock numbers drift from reality.** Shelves get miscounted, damaged goods aren't logged, and nobody can explain why the system shows 12 when the shelf has 7.
-2. **Reordering is reactive.** Managers find out an item is out when a picker can't find it.
-3. **Stock is stuck in the wrong place.** One store has 80 units of a product while the store 3 km away has none.
+1. **The system and the shelf disagree.** Someone miscounts, damaged packs never get logged, and eventually the system says 12 when there are 7 on the shelf. Nobody can say why.
+2. **Reordering happens too late.** A manager usually finds out something is gone when a picker can't find it.
+3. **Stock ends up in the wrong place.** One store is sitting on 80 units while a store 3 km away has none.
 
-## 2. Users & jobs-to-be-done
+## Who it's for
 
-| User | Job to be done | v1 feature |
+| Person | What they need | What v1 gives them |
 |---|---|---|
-| **Store manager** | "Tell me what to reorder before it runs out." | Low-stock alerts per store, reorder level per SKU |
-| **Inbound associate** | "Log a supplier delivery in seconds." | Receive action |
-| **Picker / order system** | "Never promise an item we don't have." | Sell action that refuses to oversell |
-| **City ops lead** | "Move surplus to stores that need it." | Atomic store-to-store transfers |
-| **Finance / audit** | "Explain every unit and every write-off." | Movement ledger; reasons required on adjustments |
+| Store manager | To know what to reorder before it runs out | Low-stock alerts, with a reorder level set for each product |
+| Inbound associate | To log a delivery quickly | A one-step "receive" action |
+| Picker, or the order system | To never promise something that isn't there | Sales that refuse to go below zero |
+| City ops lead | To move extra stock where it's needed | Transfers between stores that can't half-fail |
+| Finance and audit | To account for every unit and every write-off | A full history, with a reason on every correction |
 
-## 3. Success metrics
+## How we'd know it's working
 
-**North star: in-stock rate.** The share of (store, SKU) pairs available when a customer looks.
+The main metric is **in-stock rate**: how often a product is actually available
+when a customer looks for it in their nearest store.
 
-| Metric | Why it matters | How v1 enables it |
+| Metric | Why I care | Where v1 helps |
 |---|---|---|
-| In-stock rate / stockout count | Directly drives conversion & GMV | `out_of_stock_count`, `low_stock_count` |
-| Shrinkage % (write-offs ÷ units received) | Wastage on perishables eats margin | Every ADJUSTMENT is logged with a reason |
-| Inventory value per store | Working capital tied up | `inventory_value` KPI |
-| Inventory accuracy (system vs. physical count) | Trust in the data | Ledger + `quantity_after` on each movement |
+| In-stock rate and stockouts | Directly affects orders and revenue | Low-stock and out-of-stock counts on the dashboard |
+| Shrinkage (write-offs as a share of units received) | Wasted perishables eat into thin margins | Every correction is logged with a reason |
+| Inventory value per store | Money tied up on shelves | Inventory value on the dashboard |
+| Inventory accuracy | If people don't trust the numbers, they stop using them | The movement history, with the stock level after each change |
 
-**Guardrail:** we shouldn't raise the in-stock rate by overstocking, so watch days-of-inventory and spoilage alongside it.
+There's an easy way to cheat the main metric: stock everything heavily. So I'd
+also watch days of inventory on hand and spoilage. In-stock rate should go up
+without those getting worse.
 
-## 4. Scope
+## What's in v1, and what isn't
 
-**In v1 (built):** multi-store stock, SKU catalog, receive/sell/adjust/transfer,
-oversell protection, low-stock alerts, audit trail, KPI dashboard, REST API.
+**In:** stock across multiple stores, a product catalogue, receiving, selling,
+corrections, transfers, protection against overselling, low-stock alerts, a
+full history of changes, a dashboard and a REST API.
 
-**Not in v1 (on purpose):** auth and roles, purchase orders, batch/expiry
-tracking, forecasting. These came after the basic stock count and ledger were
-reliable, because none of them work on stock numbers people don't trust.
+**Left out on purpose:** logins and roles, purchase orders, expiry tracking and
+forecasting. All of them depend on stock numbers people can trust, so I wanted
+to get that right first.
 
-## 5. Key product decisions
+## Decisions I made, and why
 
-| Decision | Alternative considered | Why |
+| I chose | Instead of | Because |
 |---|---|---|
-| Ledger of movements; never edit quantity directly | Simple "set quantity" field | Without the ledger you can't explain the numbers or measure shrinkage |
-| Reorder level set **per SKU** | One global threshold | Milk (sells 100/day) and detergent (5/day) need very different buffers |
-| Reason required on adjustments | Optional notes | Unexplained write-offs are where shrinkage hides |
-| API-first, dashboard second | UI-only tool | The order system, supplier portals, and analytics all need the same data |
+| Logging every change and never editing the count directly | A simple editable quantity field | Without a history you can't explain the numbers or measure shrinkage |
+| A reorder level for each product | One threshold for everything | Milk might sell 100 a day and detergent 5. They need very different buffers |
+| Making a reason mandatory on corrections | Optional notes | Unexplained write-offs are exactly where shrinkage hides |
+| Building the API first, then the dashboard | A dashboard-only tool | The order system, supplier portals and analytics all need the same data |
 
-## 6. Roadmap
+## What's next
 
-| Phase | Feature | Impact hypothesis |
+| When | Feature | What I expect it to do |
 |---|---|---|
-| **v1.1** | Auth and roles (manager, associate, admin) | Needed before a real pilot |
-| **v1.2** | Batch and **expiry tracking**, with first-expiry-first-out picking | Cut perishable wastage by about 20% |
-| **v2** | **Auto-reorder**: dynamic reorder points from sales velocity × supplier lead time | Fewer stockouts without growing inventory |
-| **v2** | Transfer suggestions ("Store A has 40 days of cover, Store B has 0.5") | Rebalance stock across a city |
-| **v3** | Demand forecasting using weather, festivals, and day of week | Plan ahead for spikes like Diwali or rain-driven demand |
-| **v3** | Stream movements to Kafka for real-time analytics | Live city-level inventory health view |
+| v1.1 | Logins and roles (manager, associate, admin) | Needed before any real pilot |
+| v1.2 | Batch and expiry tracking, picking the soonest-expiring stock first | Cut perishable waste by around 20% |
+| v2 | Automatic reorder points based on how fast things sell and how long suppliers take | Fewer stockouts without carrying more stock |
+| v2 | Transfer suggestions, like "Store A has 40 days of cover, Store B has half a day" | Balance stock across a city |
+| v3 | Demand forecasting using weather, festivals and day of the week | Be ready for Diwali, or the rush when it starts raining |
+| v3 | Streaming every stock change to Kafka | A live view of inventory health across a city |
 
-## 7. Risks & open questions
+## Risks and open questions
 
-- **Count accuracy depends on discipline.** Mitigation: scheduled cycle counts on fast movers, and barcode scanning instead of manual entry.
-- **Concurrency at peak load.** Row-level locking on Postgres handles it at moderate scale; at very high scale, consider reserving stock when an order is placed and confirming it at pick time.
-- **Open:** should stock be *reserved* when an item enters the cart, or only at checkout? This is a trade-off between overselling risk and stock that looks unavailable but isn't.
+- **The counts are only as good as the people doing them.** Regular spot counts on fast movers, and barcode scanning instead of typing, would help a lot.
+- **Lots of orders at once.** Row locks on PostgreSQL handle a moderate load. At very high volume it may be better to reserve stock when an order is placed and confirm it at pick time.
+- **Still open:** should we hold stock as soon as someone adds it to their cart, or only at checkout? Holding it early avoids overselling, but items sitting in abandoned carts can look sold out to everyone else.
