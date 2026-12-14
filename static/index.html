@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StockPilot</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>StockPilot</h1>
+    <span class="tag">Inventory across dark stores</span>
+    <a class="docs" href="/docs" target="_blank">API docs ↗</a>
+  </header>
+
+  <main>
+    <!-- KPI cards: filled by app.js -->
+    <section class="kpis" id="kpis"></section>
+
+    <section class="panel">
+      <h2>Record a stock movement</h2>
+      <form id="action-form">
+        <label>Action
+          <select id="action">
+            <option value="receive">Receive (supplier delivery)</option>
+            <option value="sell">Sell (customer order)</option>
+            <option value="adjust">Adjust (damage / count fix)</option>
+            <option value="transfer">Transfer (store → store)</option>
+          </select>
+        </label>
+        <label>Store <select id="store"></select></label>
+        <label id="to-store-wrap" hidden>To store <select id="to-store"></select></label>
+        <label>Product <select id="product"></select></label>
+        <label>Quantity <input id="qty" type="number" value="10" required></label>
+        <label>Note <input id="note" placeholder="optional (required for adjust)"></label>
+        <button type="submit">Save</button>
+      </form>
+      <p id="msg" role="status"></p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Stock levels</h2>
+        <div class="filters">
+          <select id="filter-store"><option value="">All stores</option></select>
+          <label class="check"><input type="checkbox" id="low-only"> Low stock only</label>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Store</th><th>SKU</th><th>Product</th><th>Category</th><th class="num">Qty</th><th class="num">Reorder at</th><th>Status</th></tr></thead>
+          <tbody id="stock-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Recent activity (audit trail)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Time</th><th>Type</th><th>Store</th><th>Product</th><th class="num">Change</th><th class="num">After</th><th>Note</th></tr></thead>
+          <tbody id="moves-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
