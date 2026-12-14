@@ -48,7 +48,7 @@ The seed script stocks three dark stores with 14 everyday products, then
 simulates a day of orders. These are the numbers you'll see on the dashboard
 after running it.
 
-| | |
+| Metric | Value |
 |---|---|
 | Stores | 3 |
 | Products | 14 |
